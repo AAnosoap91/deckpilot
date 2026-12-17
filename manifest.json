@@ -1,0 +1,7 @@
+{
+ "schema":4,
+ "required_executas":[],
+ "tags":["productivity","presentation","education"],
+ "ui":{"bundle":{"format":"static-spa","entry":"index.html","external_origins":[]},"views":[{"name":"main","title":"DeckPilot","default":true,"default_size":{"w":1380,"h":860},"min_size":{"w":360,"h":420},"single_instance":true}],"state_merge":"last_writer_wins"},
+ "dev":{"fixtures":["fixtures/*.jsonl"],"seed_storage":{},"user_id":1}
+}
