@@ -2,7 +2,7 @@
 
 **DeckPilot** 是运行在 Anna App iframe 内的 AI 演示文稿工作台。输入主题或粘贴资料，选择语言、页数和主题，点击「生成演示文稿」，即可在线预览和编辑，并下载文字、形状、演讲者备注均可继续编辑的 `.pptx`。App name：`DeckPilot`；slug：`deckpilot`。
 
-> 当前 Staging 版本已通过编辑与 PPTX 下载实测。真实 AI 生成调用到达 Anna 平台，但测试账户所选上游模型 `xiaomi/mimo-v2.5` 已下线，返回 `APP_PROVIDER_ERROR`。本仓库没有把这次失败伪装为成功生成。换用 Anna 支持的模型后需再完成一次真实生成验收。
+> 当前 Staging 版本已通过编辑与 PPTX 下载实测。真实 AI 生成调用到达 Anna 平台，但测试账户所选上游模型 `xiaomi/mimo-v2.5` 已下线，返回 `APP_PROVIDER_ERROR`。账号拥有者随后确认测试额度已耗尽且不会恢复，因此没有再次发起付费调用。真实 AI 生成及单页重写仍需由具备可用模型和额度的 Anna 账号复验；本仓库没有把示例内容或失败调用伪装为成功生成。
 
 ## 使用方法
 
@@ -45,20 +45,20 @@ anna-app dev --no-llm
 
 | 项目 | 结果 |
 | --- | --- |
-| `npm run check` | 11 项测试通过，Vite 构建成功，`anna-app validate --strict` 通过 |
+| `npm run check` | 12 项测试通过，Vite 构建成功，`anna-app validate --strict` 通过 |
 | JSON/网络异常 | 格式错误、页数错误、布局错误、网络失败测试通过；不自动重试 |
 | 中英文与长文本 | 5/8/10/12 页样例结构校验通过，三套主题的中英文样例未触发溢出，超长文本会阻止导出并提示精简 |
 | 浏览器交互 | 本地确认单页编辑、主题切换与导出；Staging 1.0.0 实际 iframe 确认编辑、换肤、下载；1.0.1 为后续修订，已通过本地回归测试 |
 | PPTX 格式 | Staging 实际下载的已编辑文件为 205,202 字节，ZIP 校验无错误；含 8 页、8 页备注；第一页含编辑后的文字及可编辑形状 |
-| Anna Staging 上传 | App id `375`；版本 `1.0.0` 和修订版 `1.0.1`（version id `1016`）已上传；状态 `draft`，尚未公开 |
+| Anna Staging 上传 | App id `375`；版本 `1.0.0` 和修订版 `1.0.1`（version id `1016`）已上传；发布状态以 `anna-app apps status deckpilot --json` 的实时结果为准 |
 | 真实 AI 调用 | `llm.complete` 已调用；上游返回 `APP_PROVIDER_ERROR`，模型 `xiaomi/mimo-v2.5` 下线。未收到 Token 或 CU 回执，实际扣费未知。测试后网页显示账户剩余 175 credits，但缺少调用前余额，无法从余额计算本次消耗 |
 
 测试使用虚构的「校园共享花园」提案。`tests/core.test.ts` 检查 OOXML 中的文字形状、页数和备注；`tests/anna.test.ts` 检查一次请求、元数据记录、错误不重试和宿主下载流程。未在本机安装 Microsoft PowerPoint；未声称用 PowerPoint 软件打开验证。Staging 下载文件可在 `~/Downloads/青芽 · 校园共享花园计划 (2).pptx` 查看。
 
 ## 发布与已知局限
 
-当前版本已上传为 Anna Staging 草稿，需通过管理员审核后才能公开发布。发布步骤：`anna-app apps submit-review deckpilot`，管理员批准后运行 `anna-app apps release 1.0.1`，用 `anna-app apps status deckpilot --json` 核实最终状态。若更新代码，先构建并切新版本，不能覆盖已冻结的 `1.0.1`。
+当前版本已上传 Anna Staging，需通过管理员审核后才能公开发布。发布步骤：`anna-app apps submit-review deckpilot`，管理员批准后运行 `anna-app apps release 1.0.1`，用 `anna-app apps status deckpilot --json` 核实最终状态。若管理员批准时直接发布，则不必再次 release。若更新代码，先构建并切新版本，不能覆盖已冻结的 `1.0.1`。
 
-固定布局能保证风格一致，但不支持自由拖拽、图片、图表或跨设备草稿同步。复杂长文本会自动缩小字号；超过安全范围会提示精简。真实 AI 的可用性取决于 Anna 账户所启用的上游模型；本次测试需要更换已下线模型后复验。
+固定布局能保证风格一致，但不支持自由拖拽、图片、图表或跨设备草稿同步。复杂长文本会自动缩小字号；超过安全范围会提示精简。真实 AI 的可用性取决于使用者 Anna 账户所启用的上游模型及剩余额度；本次账号额度耗尽，无法完成成功生成的端到端复验。其他用户安装后也须拥有可用模型及额度才能调用生成或重写。
 
 官方参考：[Anna Developer Hub](https://staging.anna.partners/developers)、[Anna Host API](https://staging.anna.partners/developers/reference/host-api-llm.md)、[Files API](https://staging.anna.partners/developers/reference/host-api-files.md)、[PptxGenJS](https://github.com/gitbrent/PptxGenJS)。
